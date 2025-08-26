@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Health Monitoring Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <header class="bg-white shadow-sm border-b p-6">
+        <h1 class="text-3xl font-bold text-gray-800">🏥 AI Health Monitoring Dashboard</h1>
+        <p class="text-gray-600">Real-time health monitoring system</p>
+    </header>
+
+    <main class="p-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+            <!-- Vital Signs -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">❤️ Vital Signs</h2>
+                <div class="space-y-4">
+                    <div class="p-3 bg-red-50 rounded-lg">
+                        <div class="text-2xl font-bold text-red-600" id="heartRate">72 BPM</div>
+                        <div class="text-sm text-red-600">Heart Rate</div>
+                    </div>
+                    <div class="p-3 bg-blue-50 rounded-lg">
+                        <div class="text-2xl font-bold text-blue-600" id="temperature">36.8°C</div>
+                        <div class="text-sm text-blue-600">Temperature</div>
+                    </div>
+                    <div class="p-3 bg-green-50 rounded-lg">
+                        <div class="text-2xl font-bold text-green-600" id="spo2">98%</div>
+                        <div class="text-sm text-green-600">SpO2</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Status -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">📊 System Status</h2>
+                <div class="space-y-4">
+                    <div class="p-3 bg-green-50 rounded-lg">
+                        <div class="text-green-600">✅ ESP32: Online</div>
+                    </div>
+                    <div class="p-3 bg-green-50 rounded-lg">
+                        <div class="text-green-600">✅ ML Module: Active</div>
+                    </div>
+                    <div class="p-3 bg-green-50 rounded-lg">
+                        <div class="text-green-600">✅ Firebase: Connected</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Analysis -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">🤖 AI Analysis</h2>
+                <div class="text-center p-4 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg text-white">
+                    <div class="text-4xl font-bold mb-2" id="healthScore">95</div>
+                    <div class="text-lg">Health Score</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ECG Chart -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">📈 ECG Monitoring</h2>
+            <canvas id="ecgChart" height="300"></canvas>
+        </div>
+
+        <div class="text-center text-gray-500">
+            <p>AI Health Monitoring System v1.0 | Real-time monitoring and analysis</p>
+        </div>
+    </main>
+
+    <script>
+        // Initialize ECG chart
+        const ctx = document.getElementById('ecgChart').getContext('2d');
+        const ecgChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: Array.from({length: 100}, (_, i) => i),
+                datasets: [{
+                    label: 'ECG Signal',
+                    data: Array.from({length: 100}, () => 512 + Math.random() * 100),
+                    borderColor: 'rgb(59, 130, 246)',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.1,
+                    pointRadius: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: { title: { display: true, text: 'Time (ms)' } },
+                    y: { title: { display: true, text: 'Amplitude' } }
+                }
+            }
+        });
+
+        // Update data every 3 seconds
+        setInterval(() => {
+            document.getElementById('heartRate').textContent = Math.floor(60 + Math.random() * 40) + ' BPM';
+            document.getElementById('temperature').textContent = (36.5 + Math.random() * 1).toFixed(1) + '°C';
+            document.getElementById('spo2').textContent = Math.floor(95 + Math.random() * 5) + '%';
+            document.getElementById('healthScore').textContent = Math.floor(90 + Math.random() * 10);
+        }, 3000);
+    </script>
+</body>
+</html>

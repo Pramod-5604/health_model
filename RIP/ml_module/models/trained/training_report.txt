@@ -1,0 +1,27 @@
+AI Health Monitoring System - Training Report
+==================================================
+
+Training Date: 2025-08-23 19:53:31
+
+Dataset Information:
+  Training samples: 7832
+  Test samples: 1959
+  Features: 33
+
+Model Performance:
+
+ANOMALY_DETECTOR:
+  accuracy: 0.8903
+  precision: 0.8571
+  recall: 0.4932
+  f1_score: 0.6261
+
+CLASSIFIER:
+  accuracy: 1.0000
+  precision: 1.0000
+  recall: 1.0000
+  f1_score: 1.0000
+
+Feature Engineering:
+  Base features: dht_temperature, dht_humidity, ds18b20_temperature, heart_rate, spo2, ecg_value
+  Additional features: rolling statistics, time-based features, health indicators

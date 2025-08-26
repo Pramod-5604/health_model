@@ -1,0 +1,24 @@
+{
+  "training_date": "2025-08-23T19:53:31.142415",
+  "model_versions": {
+    "anomaly_detector": "1.0.0",
+    "classifier": "1.0.0",
+    "preprocessor": "1.0.0"
+  },
+  "performance_metrics": {
+    "anomaly_detector": {
+      "accuracy": 0.8902501276161306,
+      "precision": 0.8571428571428571,
+      "recall": 0.4931506849315068,
+      "f1_score": 0.6260869565217392
+    },
+    "classifier": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0
+    }
+  },
+  "feature_count": 6,
+  "training_samples": "synthetic_data"
+}

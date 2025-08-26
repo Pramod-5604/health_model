@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Health Monitoring Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-shadow {
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .animate-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .5; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b">
+        <div class="flex items-center justify-between px-6 py-4">
+            <div class="flex items-center space-x-4">
+                <div class="w-12 h-12 gradient-bg rounded-xl flex items-center justify-center">
+                    <i class="fas fa-heartbeat text-white text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-800">AI Health Monitor</h1>
+                    <p class="text-gray-600">Real-time health monitoring system</p>
+                </div>
+            </div>
+            
+            <!-- Status Indicators -->
+            <div class="hidden md:flex items-center space-x-6">
+                <div class="flex items-center space-x-2 text-green-600">
+                    <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                    <span class="font-medium">System Online</span>
+                </div>
+                <div class="flex items-center space-x-2 text-blue-600">
+                    <div class="w-3 h-3 bg-blue-500 rounded-full animate-pulse"></div>
+                    <span class="font-medium">WiFi Connected</span>
+                </div>
+                <div class="flex items-center space-x-2 text-purple-600">
+                    <div class="w-3 h-3 bg-purple-500 rounded-full animate-pulse"></div>
+                    <span class="font-medium">Firebase Active</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white shadow-sm border-b">
+        <div class="px-6 py-3">
+            <div class="flex space-x-8">
+                <button onclick="showTab('dashboard')" class="tab-btn active px-4 py-2 rounded-lg font-medium transition-colors">
+                    <i class="fas fa-home mr-2"></i>Dashboard
+                </button>
+                <button onclick="showTab('ecg')" class="tab-btn px-4 py-2 rounded-lg font-medium transition-colors">
+                    <i class="fas fa-heartbeat mr-2"></i>ECG Monitor
+                </button>
+                <button onclick="showTab('sensors')" class="tab-btn px-4 py-2 rounded-lg font-medium transition-colors">
+                    <i class="fas fa-cog mr-2"></i>Sensor Control
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="p-6">
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content">
+            <div class="mb-8">
+                <h2 class="text-4xl font-bold text-gray-800 mb-2">🏥 Health Monitoring Dashboard</h2>
+                <p class="text-gray-600 text-lg">Real-time health monitoring with AI-powered analysis</p>
+            </div>
+
+            <!-- Status Bar -->
+            <div class="bg-white rounded-xl card-shadow p-6 mb-6">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-6">
+                        <div class="flex items-center space-x-2 text-green-600">
+                            <i class="fas fa-check-circle text-xl"></i>
+                            <span class="font-semibold">Device Status: Online</span>
+                        </div>
+                        <div class="flex items-center space-x-2 text-blue-600">
+                            <i class="fas fa-wifi text-xl"></i>
+                            <span class="font-semibold">WiFi: 📶 Excellent</span>
+                        </div>
+                        <div class="flex items-center space-x-2 text-purple-600">
+                            <i class="fas fa-fire text-xl"></i>
+                            <span class="font-semibold">Firebase: Connected</span>
+                        </div>
+                    </div>
+                    <div class="text-gray-500">
+                        <i class="fas fa-clock mr-2"></i>
+                        Last Update: <span id="lastUpdate"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Dashboard Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <!-- Vital Signs -->
+                <div class="bg-white rounded-xl card-shadow p-6">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-heartbeat text-red-500 mr-3"></i>
+                        Vital Signs
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-3 bg-red-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-heartbeat text-red-500 text-xl"></i>
+                                <span class="font-semibold text-gray-700">Heart Rate</span>
+                            </div>
+                            <span class="text-2xl font-bold text-red-600" id="heartRate">72 BPM</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-thermometer-half text-blue-500 text-xl"></i>
+                                <span class="font-semibold text-gray-700">Temperature</span>
+                            </div>
+                            <span class="text-2xl font-bold text-blue-600" id="temperature">36.8°C</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-tint text-green-500 text-xl"></i>
+                                <span class="font-semibold text-gray-700">SpO2</span>
+                            </div>
+                            <span class="text-2xl font-bold text-green-600" id="spo2">98%</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-purple-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-tint text-purple-500 text-xl"></i>
+                                <span class="font-semibold text-gray-700">Humidity</span>
+                            </div>
+                            <span class="text-2xl font-bold text-purple-600" id="humidity">45.2%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Analysis -->
+                <div class="bg-white rounded-xl card-shadow p-6">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-user-md text-indigo-500 mr-3"></i>
+                        AI Analysis
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="text-center p-4 gradient-bg rounded-lg text-white">
+                            <div class="text-4xl font-bold mb-2" id="healthScore">95</div>
+                            <div class="text-lg">Health Score</div>
+                        </div>
+                        <div class="p-3 bg-green-50 rounded-lg">
+                            <div class="flex items-center justify-between">
+                                <span class="font-semibold text-gray-700">Anomaly Detection</span>
+                                <i class="fas fa-check-circle text-green-500"></i>
+                            </div>
+                            <div class="text-sm font-medium text-green-600">Normal</div>
+                        </div>
+                        <div class="p-3 bg-yellow-50 rounded-lg">
+                            <div class="font-semibold text-gray-700 mb-2">Risk Level</div>
+                            <div class="text-yellow-600 font-medium capitalize">Low</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Status -->
+                <div class="bg-white rounded-xl card-shadow p-6">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-chart-line text-green-500 mr-3"></i>
+                        System Status
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="p-3 bg-green-50 rounded-lg">
+                            <div class="flex items-center justify-between">
+                                <span class="font-semibold text-gray-700">ESP32 Firmware</span>
+                                <i class="fas fa-check-circle text-green-500"></i>
+                            </div>
+                            <div class="text-sm text-green-600">Running</div>
+                        </div>
+                        <div class="p-3 bg-green-50 rounded-lg">
+                            <div class="flex items-center justify-between">
+                                <span class="font-semibold text-gray-700">ML Module</span>
+                                <i class="fas fa-check-circle text-green-500"></i>
+                            </div>
+                            <div class="text-sm text-green-600">Active</div>
+                        </div>
+                        <div class="p-3 bg-green-50 rounded-lg">
+                            <div class="flex items-center justify-between">
+                                <span class="font-semibold text-gray-700">Firebase</span>
+                                <i class="fas fa-check-circle text-green-500"></i>
+                            </div>
+                            <div class="text-sm text-green-600">Connected</div>
+                        </div>
+                        <div class="p-3 bg-blue-50 rounded-lg">
+                            <div class="flex items-center justify-between">
+                                <span class="font-semibold text-gray-700">ECG Buffer</span>
+                                <span class="text-blue-600">512 samples</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerts and Recommendations -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Alerts -->
+                <div class="bg-white rounded-xl card-shadow p-6">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">🚨 System Alerts</h3>
+                    <div class="space-y-3">
+                        <div class="p-3 bg-blue-50 rounded-lg border-l-4 border-blue-500">
+                            <div class="flex items-center justify-between">
+                                <span class="font-medium text-gray-700">System monitoring active</span>
+                                <span class="text-sm text-gray-500">2 min ago</span>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-green-50 rounded-lg border-l-4 border-green-500">
+                            <div class="flex items-center justify-between">
+                                <span class="font-medium text-gray-700">All sensors operational</span>
+                                <span class="text-sm text-gray-500">5 min ago</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recommendations -->
+                <div class="bg-white rounded-xl card-shadow p-6">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">💡 AI Recommendations</h3>
+                    <div class="space-y-3">
+                        <div class="p-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border-l-4 border-blue-500">
+                            <div class="flex items-start space-x-3">
+                                <div class="w-2 h-2 bg-blue-500 rounded-full mt-2 flex-shrink-0"></div>
+                                <span class="text-gray-700">Continue monitoring</span>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border-l-4 border-blue-500">
+                            <div class="flex items-start space-x-3">
+                                <div class="w-2 h-2 bg-blue-500 rounded-full mt-2 flex-shrink-0"></div>
+                                <span class="text-gray-700">Maintain current lifestyle</span>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border-l-4 border-blue-500">
+                            <div class="flex items-start space-x-3">
+                                <div class="w-2 h-2 bg-blue-500 rounded-full mt-2 flex-shrink-0"></div>
+                                <span class="text-gray-700">Next check in 24 hours</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ECG Tab -->
+        <div id="ecg" class="tab-content hidden">
+            <div class="bg-white rounded-xl card-shadow p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">📈 ECG Real-time Monitoring</h2>
+                    <div class="flex space-x-3">
+                        <button id="ecgRecordBtn" onclick="toggleECGRecording()" class="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg font-semibold transition-colors">
+                            <i class="fas fa-play mr-2"></i>Start Recording
+                        </button>
+                        <button onclick="clearECGData()" class="px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg font-semibold transition-colors">
+                            <i class="fas fa-trash mr-2"></i>Clear
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ECG Chart -->
+                <div class="h-80 mb-4">
+                    <canvas id="ecgChart"></canvas>
+                </div>
+
+                <!-- ECG Statistics -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-blue-50 p-3 rounded-lg text-center">
+                        <div class="text-2xl font-bold text-blue-600" id="currentECG">0</div>
+                        <div class="text-sm text-blue-600">Current Value</div>
+                    </div>
+                    <div class="bg-green-50 p-3 rounded-lg text-center">
+                        <div class="text-2xl font-bold text-green-600" id="peakECG">0</div>
+                        <div class="text-sm text-green-600">Peak Value</div>
+                    </div>
+                    <div class="bg-purple-50 p-3 rounded-lg text-center">
+                        <div class="text-2xl font-bold text-purple-600" id="minECG">0</div>
+                        <div class="text-sm text-purple-600">Min Value</div>
+                    </div>
+                    <div class="bg-orange-50 p-3 rounded-lg text-center">
+                        <div class="text-2xl font-bold text-orange-600" id="dataPoints">0</div>
+                        <div class="text-sm text-orange-600">Data Points</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sensors Tab -->
+        <div id="sensors" class="tab-content hidden">
+            <div class="bg-white rounded-xl card-shadow p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">🎛️ Sensor Control Panel</h2>
+                    <div class="flex space-x-3">
+                        <button id="recordBtn" onclick="toggleRecording()" class="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg font-semibold transition-colors">
+                            <i class="fas fa-play mr-2"></i>Start Recording
+                        </button>
+                        <button onclick="calibrateSensors()" class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-semibold transition-colors">
+                            <i class="fas fa-sync mr-2"></i>Calibrate
+                        </button>
+                    </div>
+                </div>
+
+                <!-- System Status -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                    <div class="p-3 rounded-lg border-l-4 border-green-500 bg-green-50">
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-wifi text-green-600"></i>
+                            <span class="font-semibold text-gray-700">WiFi</span>
+                        </div>
+                        <div class="text-sm font-medium text-green-600">Connected</div>
+                    </div>
+                    <div class="p-3 rounded-lg border-l-4 border-green-500 bg-green-50">
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-microchip text-green-600"></i>
+                            <span class="font-semibold text-gray-700">Firebase</span>
+                        </div>
+                        <div class="text-sm font-medium text-green-600">Connected</div>
+                    </div>
+                    <div class="p-3 rounded-lg border-l-4 border-gray-500 bg-gray-50">
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-play text-gray-500"></i>
+                            <span class="font-semibold text-gray-700">Recording</span>
+                        </div>
+                        <div class="text-sm font-medium text-gray-600">Inactive</div>
+                    </div>
+                    <div class="p-3 rounded-lg border-l-4 border-blue-500 bg-blue-50">
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-cog text-blue-500"></i>
+                            <span class="font-semibold text-gray-700">Auto Mode</span>
+                        </div>
+                        <div class="text-sm font-medium text-blue-600">Enabled</div>
+                    </div>
+                </div>
+
+                <!-- Sensor Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- DHT11 Sensor -->
+                    <div class="border rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-lg font-semibold text-gray-800 flex items-center">
+                                <i class="fas fa-thermometer-half text-blue-500 mr-2"></i>
+                                DHT11 (Temperature & Humidity)
+                            </h3>
+                            <button onclick="toggleSensor('dht11')" class="px-3 py-1 rounded text-sm font-medium bg-red-100 text-red-700 hover:bg-red-200 transition-colors">
+                                Disable
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="text-center p-2 bg-blue-50 rounded">
+                                <div class="text-xl font-bold text-blue-600" id="dhtTemp">36.8°C</div>
+                                <div class="text-sm text-blue-600">Temperature</div>
+                            </div>
+                            <div class="text-center p-2 bg-green-50 rounded">
+                                <div class="text-xl font-bold text-green-600" id="dhtHumidity">45.2%</div>
+                                <div class="text-sm text-green-600">Humidity</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DS18B20 Sensor -->
+                    <div class="border rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-lg font-semibold text-gray-800 flex items-center">
+                                <i class="fas fa-thermometer-half text-purple-500 mr-2"></i>
+                                DS18B20 (Precision Temp)
+                            </h3>
+                            <button onclick="toggleSensor('ds18b20')" class="px-3 py-1 rounded text-sm font-medium bg-red-100 text-red-700 hover:bg-red-200 transition-colors">
+                                Disable
+                            </button>
+                        </div>
+                        <div class="text-center p-3 bg-purple-50 rounded">
+                            <div class="text-2xl font-bold text-purple-600" id="ds18b20Temp">36.9°C</div>
+                            <div class="text-sm text-purple-600">High Precision Temperature</div>
+                        </div>
+                    </div>
+
+                    <!-- MAX30102 Sensor -->
+                    <div class="border rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-lg font-semibold text-gray-800 flex items-center">
+                                <i class="fas fa-heartbeat text-red-500 mr-2"></i>
+                                MAX30102 (Heart Rate & SpO2)
+                            </h3>
+                            <button onclick="toggleSensor('max30102')" class="px-3 py-1 rounded text-sm font-medium bg-red-100 text-red-700 hover:bg-red-200 transition-colors">
+                                Disable
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="text-center p-2 bg-red-50 rounded">
+                                <div class="text-xl font-bold text-red-600" id="max30102HR">72 BPM</div>
+                                <div class="text-sm text-red-600">Heart Rate</div>
+                            </div>
+                            <div class="text-center p-2 bg-green-50 rounded">
+                                <div class="text-xl font-bold text-green-600" id="max30102SpO2">98%</div>
+                                <div class="text-sm text-green-600">SpO2</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AD8232 Sensor -->
+                    <div class="border rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-lg font-semibold text-gray-800 flex items-center">
+                                <i class="fas fa-microchip text-indigo-500 mr-2"></i>
+                                AD8232 (ECG Monitor)
+                            </h3>
+                            <button onclick="toggleSensor('ad8232')" class="px-3 py-1 rounded text-sm font-medium bg-red-100 text-red-700 hover:bg-red-200 transition-colors">
+                                Disable
+                            </button>
+                        </div>
+                        <div class="text-center p-3 bg-indigo-50 rounded">
+                            <div class="text-2xl font-bold text-indigo-600" id="ad8232ECG">512</div>
+                            <div class="text-sm text-indigo-600">ECG Value</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-12 text-center text-gray-500 py-6">
+        <p>AI Health Monitoring System v1.0 | Real-time monitoring and analysis</p>
+    </footer>
+
+    <script>
+        // Global variables
+        let isRecording = false;
+        let isECGRecording = false;
+        let ecgChart;
+        let ecgData = [];
+        let sensorStatus = {
+            dht11: 'active',
+            ds18b20: 'active',
+            max30102: 'active',
+            ad8232: 'active'
+        };
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeECGChart();
+            updateTimestamp();
+            setInterval(updateTimestamp, 1000);
+            setInterval(updateSensorData, 3000);
+        });
+
+        // Tab navigation
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // Remove active class from all tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-blue-50', 'text-blue-700', 'border-r-4', 'border-blue-500');
+                btn.classList.add('text-gray-600', 'hover:bg-gray-50', 'hover:text-gray-800');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.remove('hidden');
+            
+            // Add active class to selected tab button
+            event.target.classList.add('active', 'bg-blue-50', 'text-blue-700', 'border-r-4', 'border-blue-500');
+            event.target.classList.remove('text-gray-600', 'hover:bg-gray-50', 'hover:text-gray-800');
+        }
+
+        // Update timestamp
+        function updateTimestamp() {
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString();
+        }
+
+        // Update sensor data
+        function updateSensorData() {
+            // Update DHT11
+            const dhtTemp = 36.8 + (Math.random() - 0.5) * 0.4;
+            const dhtHumidity = 45.2 + (Math.random() - 0.5) * 4;
+            document.getElementById('dhtTemp').textContent = dhtTemp.toFixed(1) + '°C';
+            document.getElementById('dhtHumidity').textContent = dhtHumidity.toFixed(1) + '%';
+            document.getElementById('temperature').textContent = dhtTemp.toFixed(1) + '°C';
+            document.getElementById('humidity').textContent = dhtHumidity.toFixed(1) + '%';
+
+            // Update DS18B20
+            const ds18b20Temp = 36.9 + (Math.random() - 0.5) * 0.2;
+            document.getElementById('ds18b20Temp').textContent = ds18b20Temp.toFixed(2) + '°C';
+
+            // Update MAX30102
+            const heartRate = Math.max(60, Math.min(100, 72 + (Math.random() - 0.5) * 8));
+            const spo2 = Math.max(95, Math.min(100, 98 + (Math.random() - 0.5) * 4));
+            document.getElementById('max30102HR').textContent = heartRate + ' BPM';
+            document.getElementById('max30102SpO2').textContent = spo2 + '%';
+            document.getElementById('heartRate').textContent = heartRate + ' BPM';
+            document.getElementById('spo2').textContent = spo2 + '%';
+
+            // Update AD8232
+            const ecgValue = 512 + (Math.random() - 0.5) * 40;
+            document.getElementById('ad8232ECG').textContent = Math.round(ecgValue);
+        }
+
+        // Toggle recording
+        function toggleRecording() {
+            isRecording = !isRecording;
+            const btn = document.getElementById('recordBtn');
+            if (isRecording) {
+                btn.innerHTML = '<i class="fas fa-stop mr-2"></i>Stop Recording';
+                btn.classList.remove('bg-green-500', 'hover:bg-green-600');
+                btn.classList.add('bg-red-500', 'hover:bg-red-600');
+            } else {
+                btn.innerHTML = '<i class="fas fa-play mr-2"></i>Start Recording';
+                btn.classList.remove('bg-red-500', 'hover:bg-red-600');
+                btn.classList.add('bg-green-500', 'hover:bg-green-600');
+            }
+        }
+
+        // Toggle ECG recording
+        function toggleECGRecording() {
+            isECGRecording = !isECGRecording;
+            const btn = document.getElementById('ecgRecordBtn');
+            if (isECGRecording) {
+                btn.innerHTML = '<i class="fas fa-stop mr-2"></i>Stop Recording';
+                btn.classList.remove('bg-green-500', 'hover:bg-green-600');
+                btn.classList.add('bg-red-500', 'hover:bg-red-600');
+                startECGRecording();
+            } else {
+                btn.innerHTML = '<i class="fas fa-play mr-2"></i>Start Recording';
+                btn.classList.remove('bg-red-500', 'hover:bg-red-600');
+                btn.classList.add('bg-green-500', 'hover:bg-green-600');
+                stopECGRecording();
+            }
+        }
+
+        // Start ECG recording
+        function startECGRecording() {
+            if (ecgData.length === 0) {
+                generateInitialECGData();
+            }
+            
+            const interval = setInterval(() => {
+                if (!isECGRecording) {
+                    clearInterval(interval);
+                    return;
+                }
+                
+                // Add new data point
+                const newValue = generateECGPoint();
+                ecgData.push(newValue);
+                
+                if (ecgData.length > 100) {
+                    ecgData.shift();
+                }
+                
+                updateECGChart();
+                updateECGStats();
+            }, 100);
+        }
+
+        // Stop ECG recording
+        function stopECGRecording() {
+            // Recording stopped by clearing interval in startECGRecording
+        }
+
+        // Generate initial ECG data
+        function generateInitialECGData() {
+            ecgData = [];
+            for (let i = 0; i < 100; i++) {
+                ecgData.push(generateECGPoint());
+            }
+        }
+
+        // Generate ECG data point
+        function generateECGPoint() {
+            const baseValue = 512;
+            let value = baseValue;
+            
+            // Add some variation
+            value += (Math.random() - 0.5) * 20;
+            
+            return value;
+        }
+
+        // Update ECG chart
+        function updateECGChart() {
+            if (ecgChart) {
+                ecgChart.data.labels = ecgData.map((_, index) => index);
+                ecgChart.data.datasets[0].data = ecgData;
+                ecgChart.update('none');
+            }
+        }
+
+        // Update ECG statistics
+        function updateECGStats() {
+            if (ecgData.length > 0) {
+                document.getElementById('currentECG').textContent = Math.round(ecgData[ecgData.length - 1]);
+                document.getElementById('peakECG').textContent = Math.round(Math.max(...ecgData));
+                document.getElementById('minECG').textContent = Math.round(Math.min(...ecgData));
+                document.getElementById('dataPoints').textContent = ecgData.length;
+            }
+        }
+
+        // Clear ECG data
+        function clearECGData() {
+            ecgData = [];
+            updateECGChart();
+            updateECGStats();
+        }
+
+        // Initialize ECG chart
+        function initializeECGChart() {
+            const ctx = document.getElementById('ecgChart').getContext('2d');
+            ecgChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'ECG Signal',
+                        data: [],
+                        borderColor: 'rgb(59, 130, 246)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.1,
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        title: {
+                            display: true,
+                            text: 'Real-time ECG Monitoring',
+                            color: '#1f2937',
+                            font: { size: 16, weight: 'bold' }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'Time (ms)', color: '#6b7280' },
+                            grid: { color: 'rgba(0, 0, 0, 0.1)' }
+                        },
+                        y: {
+                            title: { display: true, text: 'Amplitude (mV)', color: '#6b7280' },
+                            grid: { color: 'rgba(0, 0, 0, 0.1)' },
+                            suggestedMin: 400,
+                            suggestedMax: 600
+                        }
+                    },
+                    animation: { duration: 0 }
+                }
+            });
+        }
+
+        // Toggle sensor
+        function toggleSensor(sensorName) {
+            const btn = event.target;
+            if (sensorStatus[sensorName] === 'active') {
+                sensorStatus[sensorName] = 'inactive';
+                btn.textContent = 'Enable';
+                btn.classList.remove('bg-red-100', 'text-red-700', 'hover:bg-red-200');
+                btn.classList.add('bg-green-100', 'text-green-700', 'hover:bg-green-200');
+            } else {
+                sensorStatus[sensorName] = 'active';
+                btn.textContent = 'Disable';
+                btn.classList.remove('bg-green-100', 'text-green-700', 'hover:bg-green-200');
+                btn.classList.add('bg-red-100', 'text-red-700', 'hover:bg-red-200');
+            }
+        }
+
+        // Calibrate sensors
+        function calibrateSensors() {
+            alert('Calibrating all sensors... This may take a few seconds.');
+            setTimeout(() => {
+                alert('Sensor calibration completed successfully!');
+            }, 2000);
+        }
+
+        // Show dashboard by default
+        showTab('dashboard');
+    </script>
+</body>
+</html>

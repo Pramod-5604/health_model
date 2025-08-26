@@ -1,0 +1,16 @@
+{
+  "name": "firebase-config-test",
+  "version": "1.0.0",
+  "description": "Test script for Firebase configuration",
+  "main": "test_firebase.js",
+  "scripts": {
+    "test": "node test_firebase.js",
+    "start": "node test_firebase.js"
+  },
+  "dependencies": {
+    "firebase": "^10.0.0"
+  },
+  "keywords": ["firebase", "test", "configuration"],
+  "author": "AI Health Monitor Team",
+  "license": "MIT"
+}
